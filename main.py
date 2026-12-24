@@ -42,29 +42,45 @@ class Body:
                         self.timers[key1] = duration - self.timers[key2]
                         self.timers[key2] = None
 
-async def motor_loop(control=None, period=0.04):
-    prevActiveKeys = set()
-    prevTickPeriod = period
-    while True:
-        startTick = time.monotonic()
+async def motor_loop(control=None, period=0.04, on_down=None, on_up=None):
+    try:
+        prevActiveKeys = set()
+        prevTickPeriod = period
+        while True:
+            startTick = time.monotonic()
 
-        if control is not None:
-            for key, item in control.timers.items():
-                if control.timers[key] is not None:
-                    control.timers[key] -= prevTickPeriod
+            if control is not None:
+                for key, item in control.timers.items():
+                    if control.timers[key] is not None:
+                        control.timers[key] -= prevTickPeriod
+                    
+                        if control.timers[key] <= 0:
+                            control.timers[key] = None
+
+                nowActiveKeys = {key for key, item in control.timers.items() if item is not None}
+                downKeys = nowActiveKeys - prevActiveKeys
+                upKeys = prevActiveKeys - nowActiveKeys
                 
-                    if control.timers[key] <= 0:
-                        control.timers[key] = None
+                if downKeys != set():
+                    if on_down is not None:
+                        for k in downKeys:
+                            on_down(k)
+                    print(f"{downKeys} DOWN {time.strftime('%X')}")
+                if upKeys != set():
+                    if on_up is not None:
+                        for k in upKeys:
+                            on_up(k)  
+                    print(f"{upKeys} UP {time.strftime('%X')}")
 
-            nowActiveKeys = {key for key, item in control.timers.items() if item is not None}
-            if nowActiveKeys - prevActiveKeys != set():
-                print(f"{nowActiveKeys - prevActiveKeys} DOWN {time.strftime('%X')}")
-            if prevActiveKeys - nowActiveKeys != set():
-                print(f"{prevActiveKeys - nowActiveKeys} UP {time.strftime('%X')}")
-
-        await asyncio.sleep(period)
-        prevTickPeriod = time.monotonic() - startTick
-        prevActiveKeys = nowActiveKeys
+            await asyncio.sleep(period)
+            prevTickPeriod = time.monotonic() - startTick
+            prevActiveKeys = nowActiveKeys
+    finally:
+        if upKeys != set():
+            if on_up is not None:
+                for k in downKeys:
+                    on_up(k)
+            print(f"{upKeys} UP {time.strftime('%X')}")
 
 # Event loop
 async def main():
