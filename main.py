@@ -76,11 +76,11 @@ async def motor_loop(control=None, period=0.04, on_down=None, on_up=None):
             prevTickPeriod = time.monotonic() - startTick
             prevActiveKeys = nowActiveKeys
     finally:
-        if upKeys != set():
+        if nowActiveKeys != set(): 
             if on_up is not None:
-                for k in downKeys:
+                for k in nowActiveKeys:
                     on_up(k)
-            print(f"{upKeys} UP {time.strftime('%X')}")
+            print(f"{nowActiveKeys} UP {time.strftime('%X')}")
 
 # Event loop
 async def main():
