@@ -8,3 +8,5 @@ class PerceptionState:
     frame: Any
     telemetry: dict
 
+if __name__ == "__main__":
+    print("Perception run!")

@@ -3,6 +3,7 @@ import time
 
 from BodyControls import Body
 from Motor import motor_loop
+from Perception import PerceptionState
 
 # Current code problems
 #TODO: 
@@ -18,10 +19,10 @@ from Motor import motor_loop
 # Main brain loop
 async def main():
     # Establishing the Body to control
-    minecraftBody = Body()
+    body = Body()
 
     # Starting the 25Hz motor loop
-    motorLoopTask = asyncio.create_task(motor_loop(minecraftBody))
+    motorLoopTask = asyncio.create_task(motor_loop(body))
     
     print(f"started motor at {time.strftime('%X')}")
 
@@ -29,11 +30,11 @@ async def main():
         # Loading Brain with commands pre-start
         
         await asyncio.sleep(2)
-        minecraftBody.press("forward", 1)
-        minecraftBody.press("backward", 5)
+        body.press("forward", 1)
+        body.press("backward", 5)
             
         await asyncio.sleep(2)
-        minecraftBody.press("stop")
+        body.press("stop")
 
         await asyncio.sleep(5)
 

@@ -3,6 +3,7 @@ import asyncio
 
 async def motor_loop(control, period=0.04, on_down=None, on_up=None):
     try:
+        nowActiveKeys = set()
         prevActiveKeys = set()
         prevTickPeriod = period
         while True:
@@ -34,7 +35,7 @@ async def motor_loop(control, period=0.04, on_down=None, on_up=None):
             prevTickPeriod = time.monotonic() - startTick
             prevActiveKeys = nowActiveKeys
     finally:
-        if nowActiveKeys != set() or nowActiveKeys is not None: 
+        if nowActiveKeys != set(): 
             if on_up is not None:
                 for k in nowActiveKeys:
                     on_up(k)
