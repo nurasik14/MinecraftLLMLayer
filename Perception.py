@@ -11,6 +11,12 @@ from dataclasses import dataclass, field
 
 Vec3 = tuple[float, float, float]
 
+
+@dataclass(frozen=True)
+class HotbarItem:
+    item: str                  # "minecraft:bread"
+    count: int
+
 @dataclass(frozen=True)
 class HUD:
     position: Vec3
@@ -20,13 +26,29 @@ class HUD:
     absorption: float | None   # golden hearts
     food: int | None           # hunger bar, 0-20
     air: int | None            # bubbles, 300 = full
-    burning: bool | None       # Fire > 0, flames on screen
+    burning: bool | None       # Entity.isOnFire(), flames on screen (JavaSenses)
     xp_level: int | None
     xp_progress: float | None  # xp bar fill, 0-1
     hotbar_slot: int | None    # 0-8
     main_hand: str | None      # item id, None if empty
     off_hand: str | None
     mods: tuple[tuple[str, object], ...] = ()   # mod HUD values, e.g. (("mana", 100.0),)
+    hotbar: tuple[HotbarItem | None, ...] = ()  # 9 slots, index = slot 0-8, None = empty
+
+
+def hotbar_from_inventory(inventory) -> tuple[HotbarItem | None, ...]:
+    """player_inventory() -> the 9 hotbar slots only.
+
+    Honest: the hotbar is always drawn on screen. Slots 9+ (the bag) are left out;
+    a player only sees those after opening the inventory (an action, not perception).
+    Takes anything with .item/.count/.slot (Minescript ItemStack), so tests can fake it.
+    """
+    slots: list[HotbarItem | None] = [None] * 9
+    for stack in inventory or ():
+        slot = getattr(stack, "slot", None)
+        if slot is not None and 0 <= slot <= 8 and stack.item and stack.item != "minecraft:air":
+            slots[slot] = HotbarItem(stack.item, stack.count)
+    return tuple(slots)
 
 
 @dataclass(frozen=True)
