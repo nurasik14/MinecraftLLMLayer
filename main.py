@@ -1,9 +1,9 @@
 import asyncio
 import time
 
-from BodyControls import Body
-from Motor import motor_loop
-from Perception import PerceptionState
+import BodyControls 
+import Motor
+import Perception 
 
 # Current code problems
 #TODO: 
